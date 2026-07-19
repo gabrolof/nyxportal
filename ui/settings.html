@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>nyxportal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="settings.css" />
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+  <div class="horizon" aria-hidden="true"></div>
+
+  <header>
+    <div class="ring" aria-hidden="true"></div>
+    <h1>NYX<span>PORTAL</span></h1>
+    <div class="statuschip" id="chip">idle</div>
+  </header>
+
+  <main>
+    <section class="panel" id="panel-source">
+      <h2>Source</h2>
+      <p class="hint" id="target-hint">Applies to all displays</p>
+      <div class="pickrow">
+        <button class="btn primary" id="browse">Browse files…</button>
+      </div>
+      <div class="urlrow">
+        <input id="url" spellcheck="false" placeholder="https://… or paste a path" />
+        <button class="btn" id="seturl">Set</button>
+      </div>
+      <h3>Recent</h3>
+      <ul id="recent" class="recent"></ul>
+    </section>
+
+    <section class="panel" id="panel-displays">
+      <h2>Displays</h2>
+      <div id="monmap" class="monmap"></div>
+      <div class="seg" id="modeseg" role="radiogroup" aria-label="Monitor mode">
+        <button data-mode="mirror">Mirror</button>
+        <button data-mode="span">Span</button>
+        <button data-mode="custom">Custom</button>
+      </div>
+
+      <h2 class="later">Behavior</h2>
+      <div class="toggles">
+        <label class="tgl"><input type="checkbox" id="t-startup" /><i></i>Run at startup</label>
+        <label class="tgl"><input type="checkbox" id="t-min" /><i></i>Start minimized to tray</label>
+        <label class="tgl"><input type="checkbox" id="t-pause" /><i></i>Pause while games or fullscreen apps run</label>
+        <label class="tgl"><input type="checkbox" id="t-fade" /><i></i>Crossfade video loop
+          <span class="fadesecs"><input type="number" id="fade-secs" min="0.5" max="10" step="0.5" value="2" /> s</span>
+        </label>
+      </div>
+    </section>
+  </main>
+
+  <footer id="status">ready</footer>
+  <script src="settings.js"></script>
+</body>
+</html>
