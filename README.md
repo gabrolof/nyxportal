@@ -6,6 +6,16 @@ iterations) behind the desktop icons. Rust + Tauri v2; HTML/URL wallpapers run i
 WebView2, video runs in a native Media Foundation → D3D11 renderer (NVDEC decode,
 ~0 CPU).
 
+## Install
+
+1. Open the [latest release](https://github.com/gabrolof/nyxportal/releases/latest).
+2. Download `nyxportal_<version>_x64-setup.exe`.
+3. Run it. The per-user installer does not require administrator access.
+
+The installer is currently unsigned, so Windows SmartScreen may ask you to
+confirm that you want to run it. Release installers are built automatically on
+GitHub's Windows runners from the tagged source in this repository.
+
 ## Features
 
 - Wallpaper sources: `.html`, any URL, `.mp4` / `.webm` / `.mkv` / `.mov`
@@ -20,31 +30,56 @@ WebView2, video runs in a native Media Foundation → D3D11 renderer (NVDEC deco
 - Settings UI (opens on launch unless start-minimized): pick sources, assign displays, toggles
 - Config: `%APPDATA%\nyxportal\config.json` · Logs: `%APPDATA%\nyxportal\logs\`
 
-## Build & run (repo lives in WSL, builds on the Windows host)
+## Build an installer from source
 
-```bash
-# from WSL
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1 -Cmd build   # or: test | clippy | run
+Build on a Windows 11 computer. WSL and Node.js are not required.
+
+### 1. Install the build tools
+
+Open PowerShell and run:
+
+```powershell
+winget install --id Microsoft.VisualStudio.2022.BuildTools -e --override "--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+winget install --id Rustlang.Rustup -e
 ```
 
-Toolchain (installed via winget): rustup (stable-msvc), VS Build Tools (VCTools).
-Build artifacts go to `%LOCALAPPDATA%\nyxportal-target` (`CARGO_TARGET_DIR` in
-`scripts/build.ps1`). The release binary is written to that directory's
-`release\nyxportal.exe` path.
+Restart PowerShell after installation, then select Rust's Windows toolchain:
 
-### Installer
-
-NSIS setup exe (per-user install, no admin needed). npx must run through cmd
-with a drive-mapped cwd — npm/cmd can't work from a `\\wsl.localhost` UNC path:
-
-```bash
-# from WSL
-cmd.exe /c 'pushd \\wsl.localhost\<Distro>\path\to\nyxportal && set CARGO_TARGET_DIR=%LOCALAPPDATA%\nyxportal-target&& set PATH=%USERPROFILE%\.cargo\bin;%PATH%&& npx --yes @tauri-apps/cli@2 build && popd'
+```powershell
+rustup default stable-msvc
 ```
 
-Replace `<Distro>` and `path\to\nyxportal` with your WSL distribution and checkout
-path. Output: `%LOCALAPPDATA%\nyxportal-target\release\bundle\nsis\nyxportal_<version>_x64-setup.exe`.
-Installs to `%LOCALAPPDATA%\Programs\nyxportal`; uninstall via Windows Apps.
+### 2. Download the source
+
+Use Git, or download and extract the repository's **Code → Download ZIP** archive:
+
+```powershell
+git clone https://github.com/gabrolof/nyxportal.git
+cd nyxportal
+```
+
+### 3. Build the installer
+
+From the repository folder:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1 -Cmd installer
+```
+
+The script installs the Tauri CLI on its first run, compiles the application,
+and creates:
+
+```text
+%LOCALAPPDATA%\nyxportal-target\release\bundle\nsis\nyxportal_<version>_x64-setup.exe
+```
+
+Other development commands use the same script:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1 -Cmd test
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1 -Cmd clippy
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1 -Cmd run
+```
 
 ### Debug harnesses
 
