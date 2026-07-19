@@ -52,3 +52,19 @@ Context: added after a 0x13A KERNEL_MODE_HEAP_CORRUPTION bluescreen on
 2026-07-18 while gaming. This reduces nyxportal's GPU/driver footprint during
 play; it cannot prevent kernel driver crashes — if the BSOD recurs with the
 wallpaper suspended, investigate GPU driver version and RAM/OC stability.
+
+## On-demand settings WebView — 2026-07-19
+
+Release build, local video wallpaper active, crossfade disabled. Measurements
+used a 10-second CPU sample and eight 1-second Windows GPU Engine samples.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Start minimized with video wallpaper | PASS | 0 related WebView2 processes; settings window is not created |
+| Open Settings on demand | PASS | second-instance/tray path creates the window and six WebView2 processes |
+| Close Settings | PASS | all six WebView2 processes exit; nyxportal and video playback remain active |
+| Reclaimed hidden-UI load | PASS | old hidden UI: ~326 MiB working set, 28.7% of one CPU core, 2.5% 3D; closed UI after fix: zero WebView2 processes |
+| Video-only CPU | PASS | 8.4% of one core / 0.42% of the 20-thread machine |
+| Video-only GPU engines | PASS | 23.4% Video Decode, 0.6% 3D average; hardware decode remains active |
+| Settled renderer memory | PASS | ~349 MiB working set after the Media Foundation decoded-frame pool filled |
+| Settings visual effects | PASS | continuous and entrance animations, transitions, blend mode, and backdrop blur removed |

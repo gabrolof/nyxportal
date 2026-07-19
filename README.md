@@ -26,6 +26,7 @@ GitHub's Windows runners from the tagged source in this repository.
   the video decoder is fully released (~170 MB freed for 4K, verified) and
   playback resumes at the same position when the game closes
 - Tray app: Open settings · Pause/Resume · Quit; optional run-at-startup and start-minimized
+- Settings UI exists only while open; closing it releases its WebView2 processes completely
 - Survives `explorer.exe` restarts (auto reattach/rebuild) and monitor hotplug
 - Settings UI (opens on launch unless start-minimized): pick sources, assign displays, toggles
 - Config: `%APPDATA%\nyxportal\config.json` · Logs: `%APPDATA%\nyxportal\logs\`

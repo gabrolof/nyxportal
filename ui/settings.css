@@ -27,7 +27,6 @@ html, body {
 .scanlines {
   position: fixed; inset: 0; z-index: 9; pointer-events: none;
   background: repeating-linear-gradient(0deg, transparent 0 2px, rgba(0, 0, 0, 0.16) 2px 3px);
-  mix-blend-mode: multiply;
 }
 .horizon {
   position: fixed; left: -20%; right: -20%; bottom: -110px; height: 240px; z-index: 0;
@@ -49,11 +48,6 @@ header {
   width: 26px; height: 26px; border-radius: 50%;
   border: 2px solid var(--cyan);
   box-shadow: 0 0 12px rgba(0, 240, 255, 0.55), inset 0 0 6px rgba(255, 45, 149, 0.8);
-  animation: pulse 3.2s ease-in-out infinite;
-}
-@keyframes pulse {
-  0%, 100% { transform: scale(1); box-shadow: 0 0 12px rgba(0,240,255,.55), inset 0 0 6px rgba(255,45,149,.8); }
-  50% { transform: scale(1.12); box-shadow: 0 0 22px rgba(0,240,255,.8), inset 0 0 10px rgba(255,45,149,1); }
 }
 h1 {
   font-weight: 300; font-size: 21px; letter-spacing: 0.42em;
@@ -81,11 +75,7 @@ main {
   border-radius: 10px;
   padding: 16px 18px;
   overflow-y: auto;
-  backdrop-filter: blur(6px);
-  animation: rise 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
 }
-#panel-displays { animation-delay: 0.08s; }
-@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 
 h2 {
   font-size: 11px; font-weight: 600; letter-spacing: 0.34em; text-transform: uppercase;
@@ -104,7 +94,6 @@ h3 {
   font: inherit; color: var(--text);
   background: transparent; border: 1px solid var(--line); border-radius: 7px;
   padding: 9px 16px; cursor: pointer;
-  transition: border-color 0.15s, box-shadow 0.15s, transform 0.06s;
 }
 .btn:hover { border-color: var(--cyan); box-shadow: 0 0 10px rgba(0, 240, 255, 0.25); }
 .btn:active { transform: translateY(1px); }
@@ -128,7 +117,6 @@ input[type="text"], #url {
   padding: 7px 9px; border-radius: 6px; cursor: pointer;
   color: var(--dim);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  transition: background 0.12s, color 0.12s;
 }
 .recent li:hover { background: rgba(0, 240, 255, 0.08); color: var(--text); }
 .recent li .kind {
@@ -153,7 +141,6 @@ input[type="text"], #url {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   font-family: var(--mono); font-size: 10px; color: var(--text);
   overflow: hidden;
-  transition: box-shadow 0.15s, border-color 0.15s;
 }
 .mon .res { color: var(--dim); font-size: 9px; }
 .mon .src { color: var(--yellow); font-size: 9px; max-width: 92%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -166,7 +153,6 @@ input[type="text"], #url {
 .seg button {
   flex: 1; font: inherit; font-size: 12.5px; letter-spacing: 0.06em;
   color: var(--dim); background: transparent; border: 0; padding: 8px 0; cursor: pointer;
-  transition: background 0.15s, color 0.15s;
 }
 .seg button + button { border-left: 1px solid var(--line); }
 .seg button.on {
@@ -182,11 +168,11 @@ input[type="text"], #url {
 .tgl i {
   flex: none; width: 34px; height: 18px; border-radius: 999px;
   border: 1px solid var(--line); background: rgba(0, 0, 0, 0.4);
-  position: relative; transition: background 0.15s, border-color 0.15s;
+  position: relative;
 }
 .tgl i::after {
   content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px;
-  border-radius: 50%; background: var(--dim); transition: left 0.15s, background 0.15s;
+  border-radius: 50%; background: var(--dim);
 }
 .tgl input:checked + i { border-color: var(--pink); background: rgba(255, 45, 149, 0.25); }
 .tgl input:checked + i::after { left: 18px; background: var(--pink); box-shadow: 0 0 8px rgba(255, 45, 149, 0.8); }

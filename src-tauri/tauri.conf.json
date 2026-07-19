@@ -1,24 +1,14 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "nyxportal",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "identifier": "com.gabriel.nyxportal",
   "build": {
     "frontendDist": "../ui"
   },
   "app": {
     "withGlobalTauri": true,
-    "windows": [
-      {
-        "label": "settings",
-        "url": "settings.html",
-        "title": "nyxportal",
-        "width": 860,
-        "height": 620,
-        "visible": false,
-        "resizable": true
-      }
-    ],
+    "windows": [],
     "security": {
       "csp": null
     }
