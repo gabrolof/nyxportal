@@ -15,7 +15,7 @@ use std::sync::atomic::AtomicBool;
 use std::sync::Mutex;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::TrayIconBuilder;
-use tauri::{AppHandle, Manager, WindowEvent};
+use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
 pub struct AppState {
     pub config: Mutex<config::Config>,
@@ -24,11 +24,26 @@ pub struct AppState {
     pub manual_pause: AtomicBool,
 }
 
-fn show_settings(app: &AppHandle) {
+fn show_settings(app: &AppHandle) -> tauri::Result<()> {
     if let Some(w) = app.get_webview_window("settings") {
-        let _ = w.show();
-        let _ = w.set_focus();
+        w.show()?;
+        w.set_focus()?;
+        return Ok(());
     }
+
+    let window = WebviewWindowBuilder::new(
+        app,
+        "settings",
+        WebviewUrl::App("settings.html".into()),
+    )
+    .title("nyxportal")
+    .inner_size(860.0, 620.0)
+    .resizable(true)
+    .visible(true)
+    .build()?;
+    window.center()?;
+    window.set_focus()?;
+    Ok(())
 }
 
 /// Toast + log for user-visible failures.
@@ -272,7 +287,9 @@ pub fn run_app() {
         .register_uri_scheme_protocol("wp", renderer::webview::protocol_handler);
     builder
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            show_settings(app);
+            if let Err(e) = show_settings(app) {
+                notify(app, &format!("failed to open settings: {e}"));
+            }
         }))
         .invoke_handler({
             #[cfg(windows)]
@@ -322,7 +339,11 @@ pub fn run_app() {
                 .menu(&menu)
                 .show_menu_on_left_click(true)
                 .on_menu_event(move |app, event| match event.id.as_ref() {
-                    "open-settings" => show_settings(app),
+                    "open-settings" => {
+                        if let Err(e) = show_settings(app) {
+                            notify(app, &format!("failed to open settings: {e}"));
+                        }
+                    }
                     "pause" => {
                         #[cfg(windows)]
                         {
@@ -381,21 +402,26 @@ pub fn run_app() {
                         }
                     }
                     if !cfg.start_minimized {
-                        show_settings(app.handle());
+                        show_settings(app.handle())?;
                     }
                     spawn_maintenance(app.handle().clone());
                     activity::spawn_watcher(app.handle().clone());
                 }
             }
             #[cfg(not(windows))]
-            show_settings(app.handle());
+            show_settings(app.handle())?;
             Ok(())
         })
         .on_window_event(|window, event| {
             if window.label() == "settings" {
                 if let WindowEvent::CloseRequested { api, .. } = event {
                     api.prevent_close();
-                    let _ = window.hide();
+                    // The settings WebView is intentionally short-lived. Destroying it
+                    // releases the Chromium renderer/GPU process tree; the tray action
+                    // recreates it on demand.
+                    if let Err(e) = window.destroy() {
+                        tracing::warn!("failed to destroy settings window: {e}");
+                    }
                 }
             }
         })
